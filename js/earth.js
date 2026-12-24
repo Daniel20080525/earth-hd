@@ -69,7 +69,7 @@ export function initIndex(marks){
  for(const r of W.rivers)for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1000)||1;for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;put(x-420,z-420,x+420,z+420,'v',r)}}
  // 地標：城內的佔一個街廓，野外的整平一塊地
  for(const m of marks.list){let x=xOf(m.lon),z=zOf(m.lat),c=null,bd=1e9;for(const q of C){const d=Math.hypot(q.x-x,q.z-z)-q.r*CS;if(d<bd){bd=d;c=q}}
-  m.city=bd<260?c:null;m.x=Math.floor(x/CS)*CS+CS/2;m.z=Math.floor(z/CS)*CS+CS/2;
+  m.city=bd<260?c:null;{const q=marks.size?.(m);if(q){m.sz=q[0];m.S=q[1]}else if(m.city&&m.sz===2)m.sz=3}m.x=Math.floor(x/CS)*CS+CS/2;m.z=Math.floor(z/CS)*CS+CS/2;
   const taken=(a,b)=>W.marks.some(o=>Math.abs(o.x-a)<CS*(o.sz+m.sz)/2&&Math.abs(o.z-b)<CS*(o.sz+m.sz)/2)||C.some(q=>q.air&&Math.abs(q.air.x-a)<(5+m.sz/2)*CS&&Math.abs(q.air.z-b)<(1.5+m.sz/2)*CS);
   out:for(let r=0;r<9;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)if(Math.max(Math.abs(i),Math.abs(j))===r&&!taken(m.x+i*CS,m.z+j*CS)){m.x+=i*CS;m.z+=j*CS;break out}
   m.h=m.city?m.city.h:m.sea?-6:m.peak?null:Math.max(3,natural(m.x,m.z));W.marks.push(m);const R=m.sz*CS+260;put(m.x-R,m.z-R,m.x+R,m.z+R,'m',m)}

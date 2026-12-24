@@ -1,10 +1,13 @@
 // 全域狀態、存檔、時間與共用小工具
 import*as E from'./earth.js';import{WEAP,ACH,SKILL}from'./data.js';import{wage}from'./region.js';
 export const G={P:{x:0,y:0,z:0,h:0,vx:0,vy:0,vz:0,sp:0,ph:0,look:null,act:'',atk:0,atkN:0,cd:0,roll:0,inv:0,hurt:0,on:true},npcs:[],veh:[],shots:[],fx:[],boss:null,ride:null,stars:0,heat:0,cool:0,job:null,paused:true,q:{npc:26,car:12,R:5,px:1.5},t:0,wx:{k:'晴朗',rain:0,snow:0,wind:0,fog:0,dust:0,cl:0,fl:0},cid:0,city:null,cell:null,talk:null,cam:{yaw:0,pitch:.28,d:6,fp:0},keys:{},stick:{x:0,y:0},touch:false,aimT:0,msg:null,beacon:null};
-const NEW=()=>({v:1,name:'旅人',mode:'live',lk:.37,fem:0,x:null,z:null,h:0,hp:100,food:90,en:100,mood:80,drunk:0,money:3000,bank:0,loan:0,inv:{water:2,rice:1,seed:0},weap:{fist:1},w:'fist',mag:{},ammo:0,shell:0,vest:0,xp:0,lv:1,sk:{str:1,fight:1,shoot:1,drive:1,charm:1,cook:1,biz:1,luck:1},degs:{},lics:{},vis:{},marks:{},boss:{},ach:{},rel:{},homes:[],cars:[],shares:{},coin:{},pos:[],co:null,ruled:{},jobs:{},t:0,px:null,hist:{},news:[],kills:0,arr:0,gone:[],placed:{},spouse:null,best:0,ai:0,snd:1,q:'auto',tut:0,studio:0,mayor:null,tl:'zh',ct:{},vc:{},lg:{},ti:'',dish:{},pho:{},farm:{},goods:{},nb:0,pray:0,pvp:0,tts:1,lang0:0,diary:[],tax:0,ar:{r:0,w:0,n:0}});
+const NEW=()=>({v:1,name:'旅人',mode:'live',lk:.37,fem:0,x:null,z:null,h:0,hp:100,food:90,en:100,mood:80,drunk:0,money:3000,bank:0,loan:0,inv:{water:2,rice:1,seed:0},weap:{fist:1},w:'fist',mag:{},ammo:0,shell:0,vest:0,xp:0,lv:1,sk:{str:1,fight:1,shoot:1,drive:1,charm:1,cook:1,biz:1,luck:1},degs:{},lics:{},vis:{},marks:{},boss:{},ach:{},rel:{},homes:[],cars:[],shares:{},coin:{},pos:[],co:null,ruled:{},jobs:{},t:0,px:null,hist:{},news:[],kills:0,arr:0,gone:[],placed:{},spouse:null,best:0,ai:0,snd:1,q:'auto',tut:0,studio:0,mayor:null,tl:'zh',ct:{},vc:{},lg:{},ti:'',dish:{},pho:{},farm:{},goods:{},nb:0,pray:0,pvp:0,tts:1,lang0:0,diary:[],tax:0,ar:{r:0,w:0,n:0},pins:[],sn:null,look:null});
 export let sv=NEW();
 const K='earth-hd-1';
 export const hasSave=()=>{try{return!!localStorage.getItem(K)}catch{return false}};
+// 創造模式的東西和生存模式分開放，切換時各自保管
+const KEEP=new Set(['v','name','mode','lk','fem','x','z','h','look','t','px','hist','news','tl','snd','q','tut','tts','lang0','gone','placed','pins','sn','ti']);
+export function setMode(m){if(m===sv.mode)return;if(m==='god'){const o={};for(const k in sv)if(!KEEP.has(k))o[k]=sv[k];sv.sn=JSON.stringify(o)}else{const n=NEW();let o=n;try{if(sv.sn)o={...n,...JSON.parse(sv.sn)}}catch{}for(const k in n)if(!KEEP.has(k))sv[k]=o[k];sv.sn=null}sv.mode=m}
 export function reset(){sv=NEW();return sv}
 export function packed(){return JSON.stringify(sv)}
 export function save(){try{localStorage.setItem(K,packed());return true}catch{return false}}

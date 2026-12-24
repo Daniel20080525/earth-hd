@@ -103,7 +103,7 @@ const FACADE=`
 export const mat=patch(new T.MeshStandardMaterial({vertexColors:true}),{key:'world',va:'attribute vec4 aw;attribute float mi;varying vec4 vw;varying vec2 vM;\n',vb:'vw=aw;vM=vec2(mi,0.);',fa:'varying vec4 vw;varying vec2 vM;\n',col:FACADE});
 // 近處地形：草、岩、沙、雪、土依坡度與氣候混合
 const GR=`
- vec3 N0=normalize(vON);vec4 w=vG;float rest=max(0.,1.-dot(w,vec4(1.)));vec2 p=vOP.xz;vec3 col=vec3(0.);vec3 n=vec3(0.);float r=0.;vec3 tint=sat(diffuseColor.rgb,.62);float mc=texture(uC,vec3(p/37.,1.)).r*2.;
+ vec3 N0=normalize(vON);vec4 w=vG;float rest=max(0.,1.-dot(w,vec4(1.)));vec2 p=vOP.xz;vec3 col=vec3(0.);vec3 n=vec3(0.);float r=0.;vec3 tint=sat(diffuseColor.rgb,.62);float mc=1.+(texture(uC,vec3(p/37.,14.)).r*2.-1.)*1.6;
  #define LY(W,l,s,k) if(W>.01){vec3 c=texture(uC,vec3(p/s,l)).rgb*2.,c2=texture(uC,vec3(p.yx/(s*5.3),l)).rgb*2.,m=texture(uN,vec3(p/s,l)).rgb;col+=W*k*mix(c,c*c2,.55);n.xz+=W*(m.xy*2.-1.);r+=W*m.z;}
  LY(w.x,5.,2.,tint*vec3(.62,.52,.62))LY(w.z,7.,4.,tint*.78)LY(w.w,9.,8.,vec3(.86,.89,.93))LY(rest,float(vL),2.5,tint*.72)
  if(w.y>.01){vec2 uv;vec3 t,b;prj(N0,uv,t,b);vec3 c=texture(uC,vec3(uv/8.,8.)).rgb*2.,c2=texture(uC,vec3(uv/29.,8.)).rgb*2.,m=texture(uN,vec3(uv/8.,8.)).rgb;vec2 q=m.xy*2.-1.;col+=w.y*tint*.75*c*mix(vec3(1.),c2,.6);n+=w.y*(t*q.x+b*q.y)*1.5;r+=w.y*m.z;}
