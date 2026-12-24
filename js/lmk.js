@@ -3,7 +3,7 @@ import{shade}from'./gfx.js';import{ML}from'./mats.js';import{hash}from'./earth.j
 export{shade,ML,hash};export const{sin,cos,PI,abs,min,max,sqrt,floor,hypot}=Math;export const lerp=(a,b,t)=>a+(b-a)*t;
 export const M=(b,k,f)=>{const o=b.M;b.M=k===null?undefined:ML[k];f();b.M=o};
 // 四點牆（左下、右下、右上、左上，從外面看），帶窗格座標
-export function wall(b,p,q,r,s,col,st=0,u=0,v0=0,v1=0,seed=0){const i=b.w.length;b.quad(p,q,r,s,col);const W=b.w,k=[[0,v0],[u,v0],[u,v1],[0,v0],[u,v1],[0,v1]];for(let n=0;n<6;n++){W[i+n*4]=k[n][0];W[i+n*4+1]=k[n][1];W[i+n*4+2]=st;W[i+n*4+3]=seed}return b}
+export function wall(b,p,q,r,s,col,st=0,u=0,v0=0,v1=0,seed=0){const i=b.w.length;b.quad(p,q,r,s,col);const W=b.w.a,k=[[0,v0],[u,v0],[u,v1],[0,v0],[u,v1],[0,v1]];for(let n=0;n<6;n++){W[i+n*4]=k[n][0];W[i+n*4+1]=k[n][1];W[i+n*4+2]=st;W[i+n*4+3]=seed}return b}
 export const wall2=(b,p,q,r,s,c)=>{b.quad(p,q,r,s,c);b.quad(q,p,s,r,c)};
 // 便宜的凸條（瓦壟、細線）
 export const strip=(b,p,q,w,h,c)=>{const dx=q[0]-p[0],dz=q[2]-p[2],l=hypot(dx,dz)||1,x=-dz/l*w,z=dx/l*w;b.quad([p[0]+x,p[1],p[2]+z],[q[0]+x,q[1],q[2]+z],[q[0],q[1]+h,q[2]],[p[0],p[1]+h,p[2]],c);b.quad([q[0]-x,q[1],q[2]-z],[p[0]-x,p[1],p[2]-z],[p[0],p[1]+h,p[2]],[q[0],q[1]+h,q[2]],c)};
@@ -17,8 +17,8 @@ export function cap(b,P,y,c,X=0,Z=0,dn=0){const n=P.length;let cx=0,cz=0;for(con
 // 旋轉體（平滑法線）。prof:[半徑,高]
 export function lathe(b,x,y,z,prof,col,o={}){const n=o.n||32,st=o.st||0,mi=b.M,rz=o.rz||1,f=o.f,tilt=o.tilt||0;const N=prof.map((p,i)=>{const a=prof[max(0,i-1)],c=prof[min(prof.length-1,i+1)];let dx=c[0]-a[0],dy=c[1]-a[1];const l=hypot(dx,dy)||1;return[dy/l,-dx/l]});let v=0;
  for(let k=0;k<prof.length-1;k++){const A=prof[k],B=prof[k+1],dv=hypot(A[0]-B[0],A[1]-B[1]);if(dv<1e-5)continue;const sharp=o.sharp,fx=B[1]-A[1],fy=-(B[0]-A[0]),fl=hypot(fx,fy)||1,nA=sharp?[fx/fl,fy/fl]:N[k],nB=sharp?nA:N[k+1];for(let i=0;i<n;i++){const a0=i/n*2*PI,a1=(i+1)/n*2*PI,c=typeof col==='function'?col(i,k,n):Array.isArray(col)?col[k%col.length]:col,g=[];for(const[P,Nn,a]of[[A,nA,a0],[A,nA,a1],[B,nB,a1],[A,nA,a0],[B,nB,a1],[B,nB,a0]]){const r=P[0]*(f?f(a,P[1]):1);g.push([sin(a)*r+x+tilt*P[1],P[1]+y,cos(a)*r*rz+z,sin(a)*Nn[0],Nn[1],cos(a)*Nn[0]])}
-   const s0=b.p.length;b.quad([0,0,0],[1,0,0],[1,1,0],[0,1,0],c);for(let q=0;q<6;q++){const h=g[q],e=s0+q*3;b.p[e]=h[0]+b.dx;b.p[e+1]=h[1]+b.dy;b.p[e+2]=h[2]+b.dz;const l=hypot(h[3],h[4],h[5])||1;b.n[e]=h[3]/l;b.n[e+1]=h[4]/l;b.n[e+2]=h[5]/l}
-   if(st){const w=b.w.length-24,L=max(A[0],B[0])*2*PI/n;[[0,v],[L,v],[L,v+dv],[0,v],[L,v+dv],[0,v+dv]].forEach((q,m)=>{b.w[w+m*4]=q[0]+i*L;b.w[w+m*4+1]=q[1];b.w[w+m*4+2]=st;b.w[w+m*4+3]=0})}}v+=dv}return b}
+   const s0=b.p.length;b.quad([0,0,0],[1,0,0],[1,1,0],[0,1,0],c);for(let q=0;q<6;q++){const h=g[q],e=s0+q*3;b.p.a[e]=h[0]+b.dx;b.p.a[e+1]=h[1]+b.dy;b.p.a[e+2]=h[2]+b.dz;const l=hypot(h[3],h[4],h[5])||1;b.n[e]=h[3]/l;b.n[e+1]=h[4]/l;b.n[e+2]=h[5]/l}
+   if(st){const w=b.w.length-24,L=max(A[0],B[0])*2*PI/n;[[0,v],[L,v],[L,v+dv],[0,v],[L,v+dv],[0,v+dv]].forEach((q,m)=>{b.w.a[w+m*4]=q[0]+i*L;b.w.a[w+m*4+1]=q[1];b.w.a[w+m*4+2]=st;b.w.a[w+m*4+3]=0})}}v+=dv}return b}
 export const arcP=(r0,y0,r1,y1,bul,n=8)=>Array.from({length:n+1},(_,i)=>{const t=i/n;return[lerp(r0,r1,t)+sin(t*PI)*bul,lerp(y0,y1,t)]});
 export const domeP=(r,h,n=12,r1=0)=>Array.from({length:n+1},(_,i)=>{const t=i/n*PI/2;return[max(r1,cos(t)*r),sin(t)*h]});
 export const onionP=(r,h)=>[[.62,0],[.78,.05],[.93,.12],[1,.21],[1,.29],[.94,.37],[.82,.45],[.66,.53],[.47,.61],[.3,.69],[.17,.77],[.08,.86],[.03,.94],[0,1]].map(p=>[p[0]*r,p[1]*h]);
@@ -65,7 +65,7 @@ export const panel=(b,P,a,c,e,g,d,cl,st=0,d0=0)=>{patch(b,P,a,c,e,g,d,cl,st);b.q
 // 台基
 export const plinth=(b,w,d,n,h,c,o={})=>{let y=o.y||0;for(let i=0;i<n;i++){const k=(o.step||4)*i,W=w-k*2,D=d-k*2;b.box(o.x||0,y,o.z||0,W,h,D,c);b.box(o.x||0,y+h-.3,o.z||0,W+.4,.3,D+.4,shade(c,1.06),0,0,1);b.box(o.x||0,y,o.z||0,W+.3,.35,D+.3,shade(c,.9),0,0,1);y+=h;if(o.rail&&!o.x&&!o.z)railBox(b,W-.6,D-.6,y,shade(c,1.08),o.gap||8,{h:1})}return y};
 // 時鐘
-export const clock=(b,P,u,v,r,d,c=0xf4efd8,k=0x1a1a1e,lit=1)=>{const N=40,pt=(a,q,e)=>P(u+sin(a)*q,v+cos(a)*q,e);const i0=b.w.length;for(let i=0;i<N;i++){const a=-i/N*2*PI,e=-(i+1)/N*2*PI;b.quad(P(u,v,d),pt(a,r,d),pt(e,r,d),pt(e,r,d),c);b.quad(pt(a,r,d+.12),pt(a,r*1.09,d+.12),pt(e,r*1.09,d+.12),pt(e,r,d+.12),0xc8a040)}if(lit)for(let i=i0+2;i<b.w.length;i+=4)b.w[i]=0;for(let i=0;i<60;i++){const a=i/30*PI,l=i%5?.05:.14,w=i%5?.012:.03,q=r*(.93-l),t=r*.93;b.quad(pt(a,q,d+.05),pt(a+w,q,d+.05),pt(a+w,t,d+.05),pt(a,t,d+.05),k)}for(const[a,l,w]of[[.9,.55,.05],[4.1,.82,.035]]){const s=sin(a),c2=cos(a),p=(q,e)=>P(u+(s*q+c2*e)*r,v+(c2*q-s*e)*r,d+.1);b.quad(p(-.12,-w),p(-.12,w),p(l,w*.4),p(l,-w*.4),k)}};
+export const clock=(b,P,u,v,r,d,c=0xf4efd8,k=0x1a1a1e,lit=1)=>{const N=40,pt=(a,q,e)=>P(u+sin(a)*q,v+cos(a)*q,e);const i0=b.w.length;for(let i=0;i<N;i++){const a=-i/N*2*PI,e=-(i+1)/N*2*PI;b.quad(P(u,v,d),pt(a,r,d),pt(e,r,d),pt(e,r,d),c);b.quad(pt(a,r,d+.12),pt(a,r*1.09,d+.12),pt(e,r*1.09,d+.12),pt(e,r,d+.12),0xc8a040)}if(lit)for(let i=i0+2;i<b.w.length;i+=4)b.w.a[i]=0;for(let i=0;i<60;i++){const a=i/30*PI,l=i%5?.05:.14,w=i%5?.012:.03,q=r*(.93-l),t=r*.93;b.quad(pt(a,q,d+.05),pt(a+w,q,d+.05),pt(a+w,t,d+.05),pt(a,t,d+.05),k)}for(const[a,l,w]of[[.9,.55,.05],[4.1,.82,.035]]){const s=sin(a),c2=cos(a),p=(q,e)=>P(u+(s*q+c2*e)*r,v+(c2*q-s*e)*r,d+.1);b.quad(p(-.12,-w),p(-.12,w),p(l,w*.4),p(l,-w*.4),k)}};
 // 桁架：四腿之間的十字撐
 export const truss=(b,A,B,t,c)=>{for(let i=0;i<A.length;i++){const j=(i+1)%A.length;b.beam(A[i],B[i],t,c);b.beam(A[i],B[j],t*.45,c);b.beam(A[j],B[i],t*.45,c);b.beam(B[i],B[j],t*.55,c)}};
 // 城垛

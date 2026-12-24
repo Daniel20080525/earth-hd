@@ -14,7 +14,11 @@ const cc=new T.Color(),cache=new Map();const rgb=c=>{let r=cache.get(c);if(!r){c
 export const shade=(c,f)=>{const q=v=>Math.max(0,Math.min(255,Math.round(v*f)));return q(c>>16)<<16|q(c>>8&255)<<8|q(c&255)};
 const mm=new T.Matrix4(),eu=new T.Euler(),qq=new T.Quaternion(),v1=new T.Vector3(),v2=new T.Vector3();
 const FACE=[[0,0,1, 1,0,0],[0,0,-1,-1,0,0],[1,0,0,0,0,-1],[-1,0,0,0,0,1]];
-export class Builder{constructor(ox=0,oz=0){this.p=[];this.n=[];this.c=[];this.w=[];this.mi=[];this.M=undefined;this.trees=[];this.lamps=[];this.sp=[];this.su=[];this.sn=[];this.ox=ox;this.oz=oz;this.col=[];this.solid=true;this.dx=0;this.dz=0;this.dy=0}
+// 上傳到顯示卡後就丟掉網頁端那一份，手機記憶體少一半
+const drop=function(){this.array=new this.array.constructor(0)};export const lite=g=>{for(const k in g.attributes)g.attributes[k].onUpload(drop);g.index?.onUpload(drop);return g};
+// 會自己長大的數字陣列：比一般陣列省一半以上記憶體；要直接讀寫某一格用 .a
+class FA{constructor(){this.a=new Float32Array(768);this.length=0}push(){const m=arguments.length,L=this.length;if(L+m>this.a.length){const b=new Float32Array(Math.max(L+m,this.a.length*(L>4e6?1.35:2)|0));b.set(this.a);this.a=b}const a=this.a;for(let i=0;i<m;i++)a[L+i]=arguments[i];return this.length=L+m}cut(){return this.a.slice(0,this.length)}}
+export class Builder{constructor(ox=0,oz=0){this.p=new FA;this.n=new FA;this.c=new FA;this.w=new FA;this.mi=new FA;this.M=undefined;this.trees=[];this.lamps=[];this.sp=[];this.su=[];this.sn=[];this.ox=ox;this.oz=oz;this.col=[];this.solid=true;this.dx=0;this.dz=0;this.dy=0}
  at(x,y,z){this.dx=x;this.dy=y;this.dz=z;return this}
  hit(x,y,z,w,h,d,o){this.col.push({x0:this.ox+this.dx+x-w/2,x1:this.ox+this.dx+x+w/2,z0:this.oz+this.dz+z-d/2,z1:this.oz+this.dz+z+d/2,y0:y+this.dy,y1:y+this.dy+h,...o})}
  box(x,y,z,w,h,d,col,st=0,seed=0,ns){if(this.solid&&!ns&&h>.09)this.hit(x,y,z,w,h,d);x+=this.dx;y+=this.dy;z+=this.dz;const c=rgb(col),{p,n,c:C,w:Wn}=this,_m=this.M??mid(col,'box',st),_n0=p.length;if(!st&&!this.coarse&&Math.max(w,h,d)<5&&Math.min(w,h,d)>.09){this.cham(x,y,z,w,h,d,c);for(let i=_n0/3;i<p.length/3;i++)this.mi.push(_m);return this}
@@ -35,7 +39,7 @@ export class Builder{constructor(ox=0,oz=0){this.p=[];this.n=[];this.c=[];this.w
  // 招牌：dir 0:+z 1:+x 2:-z 3:-x
  sign(i,x,y,z,w,h,dir){x+=this.dx;y+=this.dy;z+=this.dz;const u0=(i%8)/8,v1=1-Math.floor(i/8)/16,u1=u0+1/8,v0=v1-1/16,s=[[1,0],[0,-1],[-1,0],[0,1]][dir],a=[x-s[0]*w/2,z-s[1]*w/2],b=[x+s[0]*w/2,z+s[1]*w/2];
   for(const q of[[a,0,u0,v0],[b,0,u1,v0],[b,1,u1,v1],[a,0,u0,v0],[b,1,u1,v1],[a,1,u0,v1]]){this.sp.push(q[0][0],y+h*q[1],q[0][1]);this.su.push(q[2],q[3]);this.sn.push(-s[1],0,s[0])}return this}
- geo(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));g.setAttribute('aw',new T.Float32BufferAttribute(this.w,4));g.setAttribute('mi',new T.Float32BufferAttribute(this.mi,1));g.computeBoundingSphere();return g}
+ geo(){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(this.p.cut(),3));{const n=this.n.a,m=this.n.length/3,q=new Int8Array(m*4);for(let i=0,j=0;i<m;i++,j+=4){q[j]=Math.round(n[i*3]*127);q[j+1]=Math.round(n[i*3+1]*127);q[j+2]=Math.round(n[i*3+2]*127)}g.setAttribute('normal',new T.BufferAttribute(q,4,true))}g.setAttribute('color',new T.BufferAttribute(this.c.cut(),3));g.setAttribute('aw',new T.BufferAttribute(this.w.cut(),4));g.setAttribute('mi',new T.BufferAttribute(this.mi.cut(),1));g.computeBoundingSphere();this.p=this.n=this.c=this.w=this.mi=null;return g}
  signGeo(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.sp,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.su,2));g.setAttribute('normal',new T.Float32BufferAttribute(this.sn,3));g.computeBoundingSphere();return g}}
 // ── 招牌圖集 ──
 const sc=document.createElement('canvas');sc.width=4096;sc.height=2048;const sx=sc.getContext('2d');sx.scale(2,2);export const signTex=new T.CanvasTexture(sc);signTex.colorSpace=T.SRGBColorSpace;signTex.anisotropy=16;export const signMat=new T.MeshStandardMaterial({map:signTex,emissiveMap:signTex,emissive:0xffffff,emissiveIntensity:.25,roughness:.35});
