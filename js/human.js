@@ -1,5 +1,5 @@
 // 真人角色：MakeHuman 人體（CC0）＋ CMU 動作捕捉，GPU 蒙皮實例化。皮膚毛孔、指紋、虹膜、髮絲都在著色器裡
-import*as T from'./three.module.min.js';import{uC,uN,uTime,uWx}from'./mats.js';
+import*as T from'./three.module.min.js';import{uC,uN,uTime,uWx}from'./mats.js';import{MOV}from'./post.js';
 const MAXC=128,NB=57,PW=15;let M,buf,ready=false;export const hq={lod:1,hair:1,max:96};
 const bD=new Float32Array(NB*3*4*MAXC),pD=new Float32Array(PW*4*MAXC);
 const bT=new T.DataTexture(bD,NB*3,MAXC,T.RGBAFormat,T.FloatType),pT=new T.DataTexture(pD,PW,MAXC,T.RGBAFormat,T.FloatType);
@@ -194,7 +194,7 @@ const undrop=S=>{if(!S.dr)return;for(const s in S.dr){const c=BI['clavicle.'+s]*
 const FG={};function fingers(S,v,curl){for(const s of['L','R']){const k=v+s;let A=FG[k];if(!A){A=[];A.pl=null;const j=J[v],g=n=>{const i=BI[n]*3;return new T.Vector3(j[i],j[i+1],j[i+2])},wr=g('wrist.'+s),pl=g('finger2-1.'+s).sub(wr).cross(g('finger5-1.'+s).sub(wr)).normalize(),a=g('finger3-2.'+s),b=g('finger3-1.'+s),c=g('finger3-3.'+s),d1=a.clone().sub(b).normalize(),bd=c.sub(a);bd.addScaledVector(d1,-bd.dot(d1));if(pl.dot(bd)<0)pl.negate();A.pl=pl;for(let i=1;i<6;i++)for(let n=1;n<4;n++){const o=g(`finger${i}-${n}.${s}`),e=n<3?g(`finger${i}-${n+1}.${s}`):o.clone().add(o.clone().sub(g(`finger${i}-2.${s}`))),d=e.sub(o).normalize(),x=d.cross(pl).normalize();A.push([BI[`finger${i}-${n}.${s}`],x,i,n])}FG[k]=A}const c=curl[s];for(const[b,x,i,n]of A){const an=i===1?c*.45:c*(n===1?.8:1.05)*(1+.06*i),sn=Math.sin(an/2),o=b*4;S.q[o]=x.x*sn;S.q[o+1]=x.y*sn;S.q[o+2]=x.z*sn;S.q[o+3]=Math.cos(an/2)}}}
 const RNG={punch:[[22,40],[58,76]],kick:[[18,56]],slash:[[60,92],[120,152]]};export const rng=RNG;
 const mR=new T.Matrix4(),mL=new T.Matrix4(),eu=new T.Euler();
-export function human(b,p,t,attach){if(!ready||rows>=Math.min(MAXC,hq.max))return;const L=p.look;if(!L)return;const X=p.x-ax,Z=p.z-az,cx=p.x-cam.x,cy=p.y+1-cam.y,cz=p.z-cam.z,D=Math.hypot(cx,cy,cz);if(D>260)return;if(D>45&&cx*cam.dx+cz*cam.dz<-8)return;
+export function human(b,p,t,attach){if(!ready||rows>=Math.min(MAXC,hq.max))return;const L=p.look;if(!L)return;const X=p.x-ax,Z=p.z-az,cx=p.x-cam.x,cy=p.y+1-cam.y,cz=p.z-cam.z,D=Math.hypot(cx,cy,cz);if(D>260)return;if(D>45&&cx*cam.dx+cz*cam.dz<-8)return;if(D<60)MOV.push([p.isP||p.on!==undefined?'me':p,p.x,p.y,p.z,p.h||0,1.3,2.05,1.3]);
  const S=p._s??=(()=>{const s=mkS();s.seed=typeof p.seed==='number'?p.seed%1:h(p.pi??Math.random()*100,1);s.ph=Math.random()*20;s.t=t;s.blink=0;s.bt=Math.random()*4;s.talk=0;s.smile=0;s.first=1;return s})();
  const hero=p.hero||p.on!==undefined&&p.look===p.look&&p.isP,v=variant(L,S.seed,hero),dt=Math.min(.1,Math.max(0,t-S.t));S.t=t;const a=p.act||'',sp=p.sp||0;S.ov={};let c,f=0,rate=12,yoff=0,rx=0,rz=0,dy=0,curl={L:.22,R:.22};
  const k=1-Math.exp(-dt*rate);let w=S.first?1:k,air=p.air&&!p.chute;

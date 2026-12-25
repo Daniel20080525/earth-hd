@@ -16,7 +16,7 @@ C.project_vertex=C.project_vertex.replace('gl_Position = projectionMatrix * mvPo
 export const CAS=[26,120,620];const F1=v=>v.toFixed(2);
 C.shadowmap_pars_fragment+=`
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS>0
-float csmT(sampler2D m,vec3 c,vec2 sz,float q,float soft){if(any(lessThan(c.xy,vec2(.002)))||any(greaterThan(c.xy,vec2(.998)))||c.z>1.)return 1.;float n=q<6.?5.:q<12.?9.:16.,a=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))),s=0.,r=soft;
+float csmT(sampler2D m,vec3 c,vec2 sz,float q,float soft){if(any(lessThan(c.xy,vec2(.002)))||any(greaterThan(c.xy,vec2(.998)))||c.z>1.)return 1.;float n=q<6.?5.:q<12.?9.:16.,a=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))+fract(q)*2.),s=0.,r=soft;q=floor(q);
  if(q>12.){float bd=0.,bn=0.;for(float i=0.;i<8.;i++){float t=i*2.4+a,l=sqrt((i+.5)/8.)*9.;float z=unpackRGBAToDepth(texture2D(m,c.xy+vec2(cos(t),sin(t))*l/sz));if(z<c.z){bd+=c.z-z;bn+=1.;}}if(bn<.5)return 1.;r=clamp(bd/bn*soft*900.,1.1,9.);}
  for(float i=0.;i<n;i++){float t=i*2.4+a,l=sqrt((i+.5)/n)*r;s+=step(c.z,unpackRGBAToDepth(texture2D(m,c.xy+vec2(cos(t),sin(t))*l/sz)));}return s/n;}
 #endif`;
@@ -68,7 +68,7 @@ void wet(vec3 n,inout vec3 col){float up=smoothstep(.55,.9,n.y);if(uWx.x>.02){fl
 const SOFT=`vec3 sat(vec3 c,float k){float l=dot(c,vec3(.3,.59,.11));return mix(vec3(l),c,k);}\n`;
 function patch(m,o){m.onBeforeCompile=s=>{bind(s);s.vertexShader=(o.va||'')+'varying vec3 vON,vOP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvON=normal;vOP=position;'+(o.vb||''));
   s.fragmentShader=(o.fa||'')+s.fragmentShader.replace('#include <common>','#include <common>\n'+HEAD+SOFT+SSRF+(o.fc||'')).replace('#include <color_fragment>','#include <color_fragment>\n'+o.col).replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(gR,.03,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=gM;').replace('#include <normal_fragment_maps>','normal=normalize(normalMatrix*gN)*(gl_FrontFacing?1.:FF);'.replace('FF',m.side===T.DoubleSide?'-1.':'1.')).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gE;')
-  .replace('#include <opaque_fragment>',`if(gSS>.05&&uSSR>.5){vec3 vP=-vViewPosition,vR=reflect(normalize(vP),normal);vec4 q=ssr(vP,vR,hh(gl_FragCoord.xy));float F=.04+.96*pow(1.-max(0.,dot(normalize(vViewPosition),normal)),5.);outgoingLight=mix(outgoingLight,outgoingLight*.35+q.rgb*max(F,gM*.5),q.a*gSS*clamp(F*5.+.25,0.,1.));}\n#include <opaque_fragment>`)};m.customProgramCacheKey=()=>o.key;return m}
+  .replace('#include <opaque_fragment>',`if(gSS>.05&&uSSR>9.){vec3 vP=-vViewPosition,vR=reflect(normalize(vP),normal);vec4 q=ssr(vP,vR,hh(gl_FragCoord.xy));float F=.04+.96*pow(1.-max(0.,dot(normalize(vViewPosition),normal)),5.);outgoingLight=mix(outgoingLight,outgoingLight*.35+q.rgb*max(F,gM*.5),q.a*gSS*clamp(F*5.+.25,0.,1.));}\n#include <opaque_fragment>`)};m.customProgramCacheKey=()=>o.key;return m}
 // 建築與街道
 const FACADE=`
  vec3 N0=normalize(vON);vec2 uv;vec3 tt,bb;prj(N0,uv,tt,bb);int L=int(vM.x+.5);float ts=TS[L];
